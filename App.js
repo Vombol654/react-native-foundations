@@ -1,34 +1,62 @@
 import { useState } from "react";
-import { StyleSheet, Text, View, TextInput, Button } from "react-native";
-
+import { StyleSheet, View, TextInput, Button, FlatList } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import GoalItem from "./components/GoalItem";
+import GoalInput from "./components/GoalInput";
 export default function App() {
-  const [enteredGoaltext, setEnteredGoalText] = useState("");
   const [courseGoals, setCourseGoals] = useState([]);
-  function goalInputHandler(enteredText) {
-    setEnteredGoalText(enteredText);
+  const [modalIsVisible, setIsModalVisible] = useState(false);
+  function addGoalInputHandler(enteredGoaltext) {
+    if (!enteredGoaltext || enteredGoaltext.trim() == "") {
+      alert("Please Enter Some Text");
+      return;
+    }
+    setCourseGoals((prev) => [
+      ...prev,
+      { id: Math.random().toString(), text: enteredGoaltext },
+    ]);
+    setIsModalVisible(false);
   }
-  function addGoalInputHandler() {
-    setCourseGoals((prev) => [...prev, enteredGoaltext]);
-    console.log(enteredGoaltext);
+  const startAddGoalHandler = () => {
+    setIsModalVisible(true);
+  };
+  const endAddGoalHadler = () => {
+    setIsModalVisible(false);
+  };
+  function deleteGoalHandler(id) {
+    console.log("DELETING " + id);
+    setCourseGoals((prev) => {
+      return prev.filter((goal) => goal.id != id);
+    });
   }
   return (
-    <View style={styles.appContainer}>
-      <View style={styles.appHeaderContainer}>
-        <TextInput
-          placeholder="Your Course Goal"
-          style={styles.textInput}
-          onChangeText={goalInputHandler}
+    <>
+      <StatusBar style="light" />
+      <View style={styles.appContainer}>
+        <Button
+          title="Add new goal"
+          color="#5ec"
+          onPress={startAddGoalHandler}
         />
-        <Button title="Add Goal" onPress={addGoalInputHandler} />
+        <GoalInput
+          onAddGoal={addGoalInputHandler}
+          visible={modalIsVisible}
+          onHandleCancel={endAddGoalHadler}
+        />
+        <View style={styles.goalsContainer}>
+          <FlatList
+            data={courseGoals}
+            renderItem={(itemData) => (
+              <GoalItem
+                itemData={itemData.item}
+                onhandleCourseDelete={deleteGoalHandler}
+              />
+            )}
+            keyExtractor={(item, index) => item.id}
+          />
+        </View>
       </View>
-      <View style={styles.goalsContainer}>
-        {courseGoals.map((item) => (
-          <View key={item} style={styles.goalItem}>
-            <Text style={styles.goalText}>{item}</Text>
-          </View>
-        ))}
-      </View>
-    </View>
+    </>
   );
 }
 
@@ -38,33 +66,9 @@ const styles = StyleSheet.create({
     paddingTop: 50,
     paddingHorizontal: 16,
   },
-  appHeaderContainer: {
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    // margin: 24,
-    marginBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
-  },
-  textInput: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    width: "70%",
-    marginRight: 20,
-  },
+
   goalsContainer: {
     paddingTop: 12,
     flex: 5,
-  },
-  goalItem: {
-    margin: 8,
-    padding: 8,
-    borderRadius: 6,
-    backgroundColor: "#5e0acc",
-  },
-  goalText: {
-    color: "white",
   },
 });
